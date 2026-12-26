@@ -1,0 +1,413 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101010;
+    color: #f5f5f5;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 110px;
+}
+
+.header {
+    text-align: center;
+    margin: 10px 0 30px;
+}
+
+.header h1 {
+    color: #f5c542;
+    font-size: 30px;
+    letter-spacing: 4px;
+}
+
+.header p {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-top: 7px;
+}
+
+main {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.balance-card {
+    background: #1c1c1c;
+    border: 1px solid #55451e;
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+}
+
+.balance-card p {
+    color: #aaa;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.balance-card h2 {
+    color: #f5c542;
+    font-size: 38px;
+    margin-top: 10px;
+}
+
+.balance-card h2 small {
+    font-size: 18px;
+}
+
+.coin-area {
+    text-align: center;
+    padding: 35px 0;
+}
+
+.coin-button {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    border: 7px solid #b68b22;
+    background: linear-gradient(145deg, #ffe58a, #d49b20);
+    color: #332300;
+    font-size: 70px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 35px #d49b2040;
+    transition: transform 0.08s;
+}
+
+.coin-button:active {
+    transform: scale(0.94);
+}
+
+.tap-hint {
+    color: #aaa;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-top: 20px;
+}
+
+.energy-card,
+.info-card {
+    background: #1c1c1c;
+    border: 1px solid #333;
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 14px;
+}
+
+.energy-info {
+    display: flex;
+    justify-content: space-between;
+    color: #ddd;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.energy-track {
+    height: 10px;
+    background: #333;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#energy-bar {
+    width: 100%;
+    height: 100%;
+    background: #f5c542;
+    border-radius: 20px;
+    transition: width 0.2s;
+}
+
+.info-card {
+    display: flex;
+    justify-content: space-between;
+    color: #aaa;
+}
+
+.info-card strong {
+    color: #f5c542;
+}
+
+.section-title {
+    color: #f5c542;
+    font-size: 20px;
+    margin: 10px 0 18px;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.upgrade-card,
+.menu-card {
+    background: #1c1c1c;
+    border: 1px solid #55451e;
+    border-radius: 15px;
+    padding: 17px;
+    margin-bottom: 14px;
+}
+
+.upgrade-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.upgrade-card h3,
+.menu-card h3 {
+    color: #f5c542;
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.upgrade-card p,
+.menu-card p {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.upgrade-card small {
+    color: #888;
+    font-size: 11px;
+}
+
+.buy-button {
+    background: #f5c542;
+    color: #171717;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 12px;
+    min-width: 90px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.buy-button:disabled {
+    background: #555;
+    color: #aaa;
+    cursor: not-allowed;
+}
+
+.bot-card {
+    margin-bottom: 25px;
+}
+
+.menu-card {
+    padding: 20px;
+}
+
+.menu-card span {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 480px;
+    display: flex;
+    justify-content: space-around;
+    background: #1b1b1b;
+    border: 1px solid #55451e;
+    border-radius: 16px;
+    padding: 12px 5px;
+    z-index: 100;
+}
+
+.nav-button {
+    background: transparent;
+    border: none;
+    color: #888;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+}
+
+.nav-button small {
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.nav-button.active {
+    color: #f5c542;
+}
+
+/* FRIENDS REFERRAL DESIGN */
+
+.referral-hero {
+    background: linear-gradient(145deg, #292313, #171717);
+    border: 1px solid #b68b22;
+    border-radius: 18px;
+    padding: 28px 15px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.referral-hero p {
+    color: #aaa;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.referral-hero h2 {
+    color: #f5c542;
+    font-size: 38px;
+    margin: 14px 0;
+}
+
+.referral-hero h2 small {
+    font-size: 18px;
+}
+
+.referral-hero span {
+    color: #ddd;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.referral-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.referral-stat {
+    background: #1c1c1c;
+    border: 1px solid #55451e;
+    border-radius: 14px;
+    padding: 18px 10px;
+    text-align: center;
+}
+
+.referral-stat span {
+    display: block;
+    color: #999;
+    font-size: 10px;
+    margin-bottom: 10px;
+}
+
+.referral-stat strong {
+    color: #f5c542;
+    font-size: 23px;
+}
+
+.referral-link-card {
+    text-align: center;
+}
+
+.invite-link-preview {
+    background: #101010;
+    border: 1px solid #444;
+    border-radius: 9px;
+    padding: 14px 8px;
+    color: #aaa;
+    font-size: 11px;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+
+.invite-button {
+    width: 100%;
+}
+
+.referral-note {
+    text-align: center;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 18px 5px;
+}
+
+/* DAILY TASKS */
+
+.task-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #1c1c1c;
+    border: 1px solid #55451e;
+    border-radius: 15px;
+    padding: 17px;
+    margin-bottom: 14px;
+}
+
+.task-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-info h3 {
+    color: #f5c542;
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.task-info p {
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.task-info span {
+    color: #ddd;
+    font-size: 11px;
+}
+
+.task-progress {
+    width: 100%;
+    height: 7px;
+    background: #333;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 9px;
+}
+
+.task-progress div {
+    width: 0%;
+    height: 100%;
+    background: #f5c542;
+    border-radius: 20px;
+    transition: width 0.2s;
+}
+
+.claim-button {
+    background: #f5c542;
+    color: #171717;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 9px;
+    min-width: 70px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.claim-button:disabled {
+    background: #444;
+    color: #999;
+    cursor: not-allowed;
+}

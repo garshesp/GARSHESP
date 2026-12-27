@@ -135,9 +135,11 @@ function updateUI() {
 
 // Tap to earn
 document.getElementById("coin").addEventListener("click", () => {
-    if (energy >= 1) {
+    const energyCost = tapLevel;
+
+    if (energy >= energyCost) {
         coins += tapLevel;
-        energy -= 1;
+        energy -= energyCost;
 
         updateUI();
         saveGame();

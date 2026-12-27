@@ -567,30 +567,92 @@ setInterval(() => {
 }, 1000);
 
 // Claim rewards
-function claimTask(taskId, reward, requirement) {
+
+async function claimTask(taskId) {
     if (dailyTasks.claimed[taskId]) return;
-    if (!requirement) return;
 
-    dailyTasks.claimed[taskId] = true;
-    coins += reward;
+    const completed =
+        taskId === "tap" ? dailyTasks.taps >= 100 :
+        taskId === "earn" ? dailyTasks.earned >= 5000 :
+        taskId === "upgrade" ? dailyTasks.upgrades >= 1 :
+        false;
 
-    updateUI();
-    saveGame();
-    saveDailyTasks();
-    renderTasks();
+    if (!completed) return;
+
+    const buttons = {
+        tap: "claim-tap",
+        earn: "claim-earn",
+        upgrade: "claim-upgrade"
+    };
+
+    const button = document.getElementById(buttons[taskId]);
+    button.disabled = true;
+
+    try {
+        const response = await fetch(
+            "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    initData: tg.initData,
+                    action: "claim_task",
+                    taskType: taskId
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Claim failed");
+        }
+
+        coins = Number(result.coins);
+        tapLevel = Number(result.tapLevel);
+        capacityLevel = Number(result.capacityLevel);
+        rechargeLevel = Number(result.rechargeLevel);
+        energy = Number(result.energy);
+        botOwned = Boolean(result.botOwned);
+        maxEnergy = 1000 + capacityLevel * 250;
+
+        if (result.dailyTasks) {
+            dailyTasks = {
+                taps: Number(result.dailyTasks.taps || 0),
+                earned: Number(result.dailyTasks.earned || 0),
+                upgrades: Number(result.dailyTasks.upgrades || 0),
+                claimed: {
+                    tap: Boolean(result.dailyTasks.claimed_tap),
+                    earn: Boolean(result.dailyTasks.claimed_earn),
+                    upgrade: Boolean(result.dailyTasks.claimed_upgrade)
+                }
+            };
+        }
+
+        updateUI();
+        renderTasks();
+
+    } catch (error) {
+        console.error("Claim error:", error);
+        alert("دریافت جایزه انجام نشد. دوباره تلاش کن.");
+        renderTasks();
+    }
 }
 
 document.getElementById("claim-tap").addEventListener("click", () => {
-    claimTask("tap", 2000, dailyTasks.taps >= 100);
+    claimTask("tap");
 });
 
 document.getElementById("claim-earn").addEventListener("click", () => {
-    claimTask("earn", 3000, dailyTasks.earned >= 5000);
+    claimTask("earn");
 });
 
 document.getElementById("claim-upgrade").addEventListener("click", () => {
-    claimTask("upgrade", 1000, dailyTasks.upgrades >= 1);
+    claimTask("upgrade");
 });
+
 
 // Initial task display
 renderTasks();

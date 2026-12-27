@@ -133,16 +133,53 @@ function updateUI() {
     }
 }
 
-// Tap to earn
-document.getElementById("coin").addEventListener("click", () => {
-    const energyCost = tapLevel;
+// Tap to earn - Server
+let tapInProgress = false;
 
-    if (energy >= energyCost) {
-        coins += tapLevel;
-        energy -= energyCost;
+document.getElementById("coin").addEventListener("click", async () => {
+    if (tapInProgress) return;
+
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.initData) {
+        alert("Please open the game inside Telegram.");
+        return;
+    }
+
+    tapInProgress = true;
+
+    try {
+        const response = await fetch(
+            "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    initData: tg.initData,
+                    action: "tap"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Tap failed");
+        }
+
+        coins = Number(result.coins);
+        tapLevel = Number(result.tapLevel);
+        energy = Number(result.energy);
 
         updateUI();
         saveGame();
+
+    } catch (error) {
+        console.error("Server tap error:", error);
+        alert("Tap failed. Please try again.");
+    } finally {
+        tapInProgress = false;
     }
 });
 

@@ -6,7 +6,7 @@ let coins = Number(localStorage.getItem("coins") ?? 0);
 
 let tapLevel = Number(localStorage.getItem("tapLevel") ?? 1);
 let capacityLevel = Number(localStorage.getItem("capacityLevel") ?? 0);
-let rechargeLevel = Number(localStorage.getItem("rechargeLevel") ?? 0);
+let rechargeLevel = Number(localStorage.getItem("rechargeLevel") ?? 1);
 
 let botOwned = localStorage.getItem("botOwned") === "true";
 

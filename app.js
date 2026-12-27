@@ -395,3 +395,43 @@ document.getElementById("claim-upgrade").addEventListener("click", () => {
 
 // Initial task display
 renderTasks();
+// TELEGRAM + SUPABASE CONNECTION
+
+(async function connectGarshesp() {
+    const tg = window.Telegram?.WebApp;
+
+    if (!tg || !tg.initData) {
+        console.log("Please open GARSHESP inside Telegram.");
+        return;
+    }
+
+    tg.ready();
+    tg.expand();
+
+    const API_URL =
+        "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                initData: tg.initData
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Connection failed");
+        }
+
+        console.log("GARSHESP connected successfully!");
+        console.log("Player coins on server:", result.coins);
+
+    } catch (error) {
+        console.error("GARSHESP connection error:", error);
+    }
+})();

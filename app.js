@@ -184,50 +184,168 @@ document.getElementById("coin").addEventListener("click", async () => {
 });
 
 // Buy Tap Power
-document.getElementById("buy-tap").addEventListener("click", () => {
-    if (tapLevel >= MAX_UPGRADE_LEVEL) return;
+let tapUpgradeInProgress = false;
 
-    const cost = tapCost();
+document.getElementById("buy-tap").addEventListener("click", async () => {
+    if (tapUpgradeInProgress) return;
 
-    if (cost !== null && coins >= cost) {
-        coins -= cost;
-        tapLevel++;
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.initData) {
+        alert("Please open the game inside Telegram.");
+        return;
+    }
+
+    tapUpgradeInProgress = true;
+
+    try {
+        const response = await fetch(
+            "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    initData: tg.initData,
+                    action: "upgrade",
+                    upgradeType: "tap"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Upgrade failed");
+        }
+
+        coins = Number(result.coins);
+        tapLevel = Number(result.tapLevel);
+        capacityLevel = Number(result.capacityLevel);
+        rechargeLevel = Number(result.rechargeLevel);
+        energy = Number(result.energy);
+        botOwned = Boolean(result.botOwned);
 
         updateUI();
         saveGame();
+
+    } catch (error) {
+        console.error("Tap upgrade error:", error);
+        alert(error.message);
+    } finally {
+        tapUpgradeInProgress = false;
     }
 });
 
 // Buy Energy Capacity
-document.getElementById("buy-capacity").addEventListener("click", () => {
-    if (capacityLevel >= MAX_UPGRADE_LEVEL) return;
+let capacityUpgradeInProgress = false;
 
-    const cost = capacityCost();
+document.getElementById("buy-capacity").addEventListener("click", async () => {
+    if (capacityUpgradeInProgress) return;
 
-    if (cost !== null && coins >= cost) {
-        coins -= cost;
-        capacityLevel++;
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.initData) {
+        alert("Please open the game inside Telegram.");
+        return;
+    }
+
+    capacityUpgradeInProgress = true;
+
+    try {
+        const response = await fetch(
+            "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    initData: tg.initData,
+                    action: "upgrade",
+                    upgradeType: "capacity"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Upgrade failed");
+        }
+
+        coins = Number(result.coins);
+        tapLevel = Number(result.tapLevel);
+        capacityLevel = Number(result.capacityLevel);
+        rechargeLevel = Number(result.rechargeLevel);
+        energy = Number(result.energy);
+        botOwned = Boolean(result.botOwned);
 
         maxEnergy = 1000 + capacityLevel * 250;
-        energy = Math.min(maxEnergy, energy + 250);
 
         updateUI();
         saveGame();
+
+    } catch (error) {
+        console.error("Capacity upgrade error:", error);
+        alert(error.message);
+    } finally {
+        capacityUpgradeInProgress = false;
     }
 });
 
 // Buy Energy Recharge
-document.getElementById("buy-recharge").addEventListener("click", () => {
-    if (rechargeLevel >= MAX_UPGRADE_LEVEL) return;
+let rechargeUpgradeInProgress = false;
 
-    const cost = rechargeCost();
+document.getElementById("buy-recharge").addEventListener("click", async () => {
+    if (rechargeUpgradeInProgress) return;
 
-    if (cost !== null && coins >= cost) {
-        coins -= cost;
-        rechargeLevel++;
+    const tg = window.Telegram?.WebApp;
+    if (!tg?.initData) {
+        alert("Please open the game inside Telegram.");
+        return;
+    }
+
+    rechargeUpgradeInProgress = true;
+
+    try {
+        const response = await fetch(
+            "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    initData: tg.initData,
+                    action: "upgrade",
+                    upgradeType: "recharge"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Upgrade failed");
+        }
+
+        coins = Number(result.coins);
+        tapLevel = Number(result.tapLevel);
+        capacityLevel = Number(result.capacityLevel);
+        rechargeLevel = Number(result.rechargeLevel);
+        energy = Number(result.energy);
+        botOwned = Boolean(result.botOwned);
+
+        maxEnergy = 1000 + capacityLevel * 250;
 
         updateUI();
         saveGame();
+
+    } catch (error) {
+        console.error("Recharge upgrade error:", error);
+        alert(error.message);
+    } finally {
+        rechargeUpgradeInProgress = false;
     }
 });
 

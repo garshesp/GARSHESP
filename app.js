@@ -411,6 +411,28 @@ renderTasks();
 
 const telegramId = tg.initDataUnsafe?.user?.id;
 
+const inviteLinkElement = document.getElementById("invite-link");
+const copyButton = document.getElementById("copy-invite");
+
+if (telegramId && inviteLinkElement && copyButton) {
+    const inviteLink =
+        `https://t.me/Garshesp_Bot?startapp=ref_${telegramId}`;
+
+    inviteLinkElement.textContent = inviteLink;
+
+    copyButton.disabled = false;
+
+    copyButton.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(inviteLink);
+            copyButton.textContent = "COPIED!";
+        } catch (error) {
+            console.error(error);
+            alert("Copy failed");
+        }
+    };
+}
+
 if (telegramId) {
     const inviteLink =
         `https://t.me/Garshesp_Bot?startapp=ref_${telegramId}`;

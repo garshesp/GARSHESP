@@ -496,8 +496,20 @@ renderTasks();
             throw new Error(result.error || "Connection failed");
         }
 
-        console.log("GARSHESP connected successfully!");
-        console.log("Player coins on server:", result.coins);
+// Load player data from Supabase
+coins = Number(result.coins);
+tapLevel = Number(result.tapLevel);
+capacityLevel = Number(result.capacityLevel);
+rechargeLevel = Number(result.rechargeLevel);
+energy = Number(result.energy);
+botOwned = Boolean(result.botOwned);
+
+maxEnergy = 1000 + capacityLevel * 250;
+
+updateUI();
+
+console.log("GARSHESP connected to Supabase!");
+console.log("Server balance:", coins);
 
     } catch (error) {
         console.error("GARSHESP connection error:", error);

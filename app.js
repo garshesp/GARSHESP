@@ -171,7 +171,20 @@ document.getElementById("coin").addEventListener("click", async () => {
         coins = Number(result.coins);
         tapLevel = Number(result.tapLevel);
         energy = Number(result.energy);
+if (result.dailyTasks) {
+    dailyTasks = {
+        taps: Number(result.dailyTasks.taps || 0),
+        earned: Number(result.dailyTasks.earned || 0),
+        upgrades: Number(result.dailyTasks.upgrades || 0),
+        claimed: {
+            tap: Boolean(result.dailyTasks.claimed_tap),
+            earn: Boolean(result.dailyTasks.claimed_earn),
+            upgrade: Boolean(result.dailyTasks.claimed_upgrade)
+        }
+    };
+}
 
+renderTasks();
         updateUI();
         saveGame();
 
@@ -512,11 +525,7 @@ function renderTasks() {
 // Count taps
 document.getElementById("coin").addEventListener("click", () => {
     if (energy >= 1) {
-        dailyTasks.taps++;
-        dailyTasks.earned += tapLevel;
-
-        saveDailyTasks();
-        renderTasks();
+       
     }
 });
 
@@ -534,7 +543,7 @@ function checkTaskUpgrade() {
         rechargeLevel > previousTaskLevels.recharge;
 
     if (changed) {
-        dailyTasks.upgrades++;
+        
 
         previousTaskLevels = {
             tap: tapLevel,
@@ -542,8 +551,7 @@ function checkTaskUpgrade() {
             recharge: rechargeLevel
         };
 
-        saveDailyTasks();
-        renderTasks();
+        
     }
 }
 

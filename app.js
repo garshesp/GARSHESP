@@ -407,7 +407,35 @@ renderTasks();
 
     tg.ready();
     tg.expand();
+// FRIEND INVITE LINK
 
+const telegramId = tg.initDataUnsafe?.user?.id;
+
+if (telegramId) {
+    const inviteLink =
+        `https://t.me/Garshesp_Bot?startapp=ref_${telegramId}`;
+
+    const inviteInput = document.getElementById("invite-link");
+    const copyButton = document.getElementById("copy-invite");
+
+    if (inviteInput) {
+        inviteInput.value = inviteLink;
+        inviteInput.textContent = inviteLink;
+    }
+
+    if (copyButton) {
+        copyButton.disabled = false;
+
+        copyButton.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(inviteLink);
+                copyButton.textContent = "COPIED!";
+            } catch {
+                alert("Could not copy invite link.");
+            }
+        };
+    }
+}
     const API_URL =
         "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api";
 

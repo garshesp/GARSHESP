@@ -134,54 +134,68 @@ function updateUI() {
 }
 
 // Tap to earn - Server
-let tapInProgress = false;
+// Fast Tap - Server Queue
+let tapQueue = 0;
+let tapProcessing = false;
 
-document.getElementById("coin").addEventListener("click", async () => {
-    if (tapInProgress) return;
-
+document.getElementById("coin").addEventListener("click", () => {
     const tg = window.Telegram?.WebApp;
+
     if (!tg?.initData) {
         alert("Please open the game inside Telegram.");
         return;
     }
 
-    tapInProgress = true;
+    tapQueue++;
 
-    try {
-        const response = await fetch(
-            "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    initData: tg.initData,
-                    action: "tap"
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.error || "Tap failed");
-        }
-
-        coins = Number(result.coins);
-        tapLevel = Number(result.tapLevel);
-        energy = Number(result.energy);
-
-        updateUI();
-        saveGame();
-
-    } catch (error) {
-        console.error("Server tap error:", error);
-        alert("Tap failed. Please try again.");
-    } finally {
-        tapInProgress = false;
+    if (!tapProcessing) {
+        processTapQueue(tg);
     }
 });
+
+async function processTapQueue(tg) {
+    tapProcessing = true;
+
+    while (tapQueue > 0) {
+        tapQueue--;
+
+        try {
+            const response = await fetch(
+                "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        initData: tg.initData,
+                        action: "tap"
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "Tap failed");
+            }
+
+            coins = Number(result.coins);
+            tapLevel = Number(result.tapLevel);
+            energy = Number(result.energy);
+
+            updateUI();
+            saveGame();
+
+        } catch (error) {
+            console.error("Server tap error:", error);
+            alert("Tap failed. Please try again.");
+            break;
+        }
+    }
+
+    tapProcessing = false;
+}
 
 // Buy Tap Power
 document.getElementById("buy-tap").addEventListener("click", () => {

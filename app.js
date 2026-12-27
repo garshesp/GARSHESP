@@ -1,12 +1,11 @@
-
 // GARSHESP GAME
 
 // Load saved data
 let coins = Number(localStorage.getItem("coins") ?? 0);
 
-let tapLevel = Number(localStorage.getItem("tapLevel") ?? 1);
-let capacityLevel = Number(localStorage.getItem("capacityLevel") ?? 0);
-let rechargeLevel = Number(localStorage.getItem("rechargeLevel") ?? 1);
+let tapLevel = Math.min(10, Math.max(1, Number(localStorage.getItem("tapLevel") ?? 1)));
+let capacityLevel = Math.min(10, Math.max(1, Number(localStorage.getItem("capacityLevel") ?? 1)));
+let rechargeLevel = Math.min(10, Math.max(1, Number(localStorage.getItem("rechargeLevel") ?? 1)));
 
 let botOwned = localStorage.getItem("botOwned") === "true";
 
@@ -14,6 +13,39 @@ let maxEnergy = 1000 + capacityLevel * 250;
 let energy = Number(localStorage.getItem("energy") ?? maxEnergy);
 
 energy = Math.min(energy, maxEnergy);
+
+// Upgrade prices
+// Cost to upgrade from the current level to the next level
+const UPGRADE_COSTS = [
+    50,
+    200,
+    1000,
+    2000,
+    3000,
+    5000,
+    7500,
+    10000,
+    11000
+];
+
+const MAX_UPGRADE_LEVEL = 10;
+
+function upgradeCost(level) {
+    if (level >= MAX_UPGRADE_LEVEL) return null;
+    return UPGRADE_COSTS[level - 1] ?? null;
+}
+
+function tapCost() {
+    return upgradeCost(tapLevel);
+}
+
+function capacityCost() {
+    return upgradeCost(capacityLevel);
+}
+
+function rechargeCost() {
+    return upgradeCost(rechargeLevel);
+}
 
 // Offline earnings
 const now = Date.now();
@@ -28,19 +60,6 @@ energy = Math.min(
     maxEnergy,
     energy + offlineSeconds * rechargeLevel
 );
-
-// Upgrade prices
-function tapCost() {
-    return Math.floor(50 * Math.pow(1.7, tapLevel - 1));
-}
-
-function capacityCost() {
-    return Math.floor(200 * Math.pow(1.8, capacityLevel));
-}
-
-function rechargeCost() {
-    return Math.floor(300 * Math.pow(1.8, rechargeLevel));
-}
 
 // Save game
 function saveGame() {
@@ -73,32 +92,42 @@ function updateUI() {
     document.getElementById("capacity-level").textContent = capacityLevel;
     document.getElementById("recharge-level").textContent = rechargeLevel;
 
+    // Show prices or MAX
     document.getElementById("tap-cost").textContent =
-        tapCost().toLocaleString();
+        tapCost() === null ? "MAX" : tapCost().toLocaleString();
 
     document.getElementById("capacity-cost").textContent =
-        capacityCost().toLocaleString();
+        capacityCost() === null ? "MAX" : capacityCost().toLocaleString();
 
     document.getElementById("recharge-cost").textContent =
-        rechargeCost().toLocaleString();
+        rechargeCost() === null ? "MAX" : rechargeCost().toLocaleString();
 
     const tapButton = document.getElementById("buy-tap");
     const capacityButton = document.getElementById("buy-capacity");
     const rechargeButton = document.getElementById("buy-recharge");
     const botButton = document.getElementById("buy-bot");
 
-    tapButton.disabled = coins < tapCost();
-    capacityButton.disabled = coins < capacityCost();
-    rechargeButton.disabled = coins < rechargeCost();
+    // Disable upgrades at MAX level
+    tapButton.disabled =
+        tapLevel >= MAX_UPGRADE_LEVEL || coins < tapCost();
 
+    capacityButton.disabled =
+        capacityLevel >= MAX_UPGRADE_LEVEL || coins < capacityCost();
+
+    rechargeButton.disabled =
+        rechargeLevel >= MAX_UPGRADE_LEVEL || coins < rechargeCost();
+
+    // Auto Bot
     if (botOwned) {
         botButton.textContent = "PURCHASED";
         botButton.disabled = true;
+
         document.getElementById("bot-status").textContent =
             "Active: +1 coin per second";
     } else {
         botButton.textContent = "100000 G";
         botButton.disabled = coins < 100000;
+
         document.getElementById("bot-status").textContent =
             "Not purchased";
     }
@@ -117,9 +146,11 @@ document.getElementById("coin").addEventListener("click", () => {
 
 // Buy Tap Power
 document.getElementById("buy-tap").addEventListener("click", () => {
+    if (tapLevel >= MAX_UPGRADE_LEVEL) return;
+
     const cost = tapCost();
 
-    if (coins >= cost) {
+    if (cost !== null && coins >= cost) {
         coins -= cost;
         tapLevel++;
 
@@ -130,9 +161,11 @@ document.getElementById("buy-tap").addEventListener("click", () => {
 
 // Buy Energy Capacity
 document.getElementById("buy-capacity").addEventListener("click", () => {
+    if (capacityLevel >= MAX_UPGRADE_LEVEL) return;
+
     const cost = capacityCost();
 
-    if (coins >= cost) {
+    if (cost !== null && coins >= cost) {
         coins -= cost;
         capacityLevel++;
 
@@ -146,9 +179,11 @@ document.getElementById("buy-capacity").addEventListener("click", () => {
 
 // Buy Energy Recharge
 document.getElementById("buy-recharge").addEventListener("click", () => {
+    if (rechargeLevel >= MAX_UPGRADE_LEVEL) return;
+
     const cost = rechargeCost();
 
-    if (coins >= cost) {
+    if (cost !== null && coins >= cost) {
         coins -= cost;
         rechargeLevel++;
 
@@ -170,9 +205,9 @@ document.getElementById("buy-bot").addEventListener("click", () => {
 
 // Energy recharge and Auto Bot
 setInterval(() => {
-if (energy < maxEnergy) {
-    energy = Math.min(maxEnergy, energy + 1 + rechargeLevel);
-}
+    if (energy < maxEnergy) {
+        energy = Math.min(maxEnergy, energy + 1 + rechargeLevel);
+    }
 
     if (botOwned) {
         coins += 1;
@@ -312,7 +347,7 @@ function renderTasks() {
 
 // Count taps
 document.getElementById("coin").addEventListener("click", () => {
-    if (energy >= 0) {
+    if (energy >= 1) {
         dailyTasks.taps++;
         dailyTasks.earned += tapLevel;
 
@@ -395,6 +430,7 @@ document.getElementById("claim-upgrade").addEventListener("click", () => {
 
 // Initial task display
 renderTasks();
+
 // TELEGRAM + SUPABASE CONNECTION
 
 (async function connectGarshesp() {
@@ -407,57 +443,37 @@ renderTasks();
 
     tg.ready();
     tg.expand();
-// FRIEND INVITE LINK
 
-const telegramId = tg.initDataUnsafe?.user?.id;
+    // FRIEND INVITE LINK
+    const telegramId = tg.initDataUnsafe?.user?.id;
 
-const inviteLinkElement = document.getElementById("invite-link");
-const copyButton = document.getElementById("copy-invite");
-
-if (telegramId && inviteLinkElement && copyButton) {
-    const inviteLink =
-        `https://t.me/Garshesp_Bot?startapp=ref_${telegramId}`;
-
-    inviteLinkElement.textContent = inviteLink;
-
-    copyButton.disabled = false;
-
-    copyButton.onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(inviteLink);
-            copyButton.textContent = "COPIED!";
-        } catch (error) {
-            console.error(error);
-            alert("Copy failed");
-        }
-    };
-}
-
-if (telegramId) {
-    const inviteLink =
-        `https://t.me/Garshesp_Bot?startapp=ref_${telegramId}`;
-
-    const inviteInput = document.getElementById("invite-link");
+    const inviteLinkElement = document.getElementById("invite-link");
     const copyButton = document.getElementById("copy-invite");
 
-    if (inviteInput) {
-        inviteInput.value = inviteLink;
-        inviteInput.textContent = inviteLink;
+    if (telegramId) {
+        const inviteLink =
+            `https://t.me/Garshesp_Bot?startapp=ref_${telegramId}`;
+
+        if (inviteLinkElement) {
+            inviteLinkElement.textContent = inviteLink;
+            inviteLinkElement.value = inviteLink;
+        }
+
+        if (copyButton) {
+            copyButton.disabled = false;
+
+            copyButton.onclick = async () => {
+                try {
+                    await navigator.clipboard.writeText(inviteLink);
+                    copyButton.textContent = "COPIED!";
+                } catch (error) {
+                    console.error(error);
+                    alert("Could not copy invite link.");
+                }
+            };
+        }
     }
 
-    if (copyButton) {
-        copyButton.disabled = false;
-
-        copyButton.onclick = async () => {
-            try {
-                await navigator.clipboard.writeText(inviteLink);
-                copyButton.textContent = "COPIED!";
-            } catch {
-                alert("Could not copy invite link.");
-            }
-        };
-    }
-}
     const API_URL =
         "https://zhhbzlldeghghxdrvhci.supabase.co/functions/v1/garshesp-api";
 

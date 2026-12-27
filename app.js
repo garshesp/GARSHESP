@@ -238,7 +238,20 @@ document.getElementById("buy-tap").addEventListener("click", async () => {
         rechargeLevel = Number(result.rechargeLevel);
         energy = Number(result.energy);
         botOwned = Boolean(result.botOwned);
+if (result.dailyTasks) {
+    dailyTasks = {
+        taps: Number(result.dailyTasks.taps || 0),
+        earned: Number(result.dailyTasks.earned || 0),
+        upgrades: Number(result.dailyTasks.upgrades || 0),
+        claimed: {
+            tap: Boolean(result.dailyTasks.claimed_tap),
+            earn: Boolean(result.dailyTasks.claimed_earn),
+            upgrade: Boolean(result.dailyTasks.claimed_upgrade)
+        }
+    };
+}
 
+renderTasks();
         updateUI();
         saveGame();
 
@@ -363,7 +376,20 @@ document.getElementById("buy-recharge").addEventListener("click", async () => {
         rechargeLevel = Number(result.rechargeLevel);
         energy = Number(result.energy);
         botOwned = Boolean(result.botOwned);
+if (result.dailyTasks) {
+    dailyTasks = {
+        taps: Number(result.dailyTasks.taps || 0),
+        earned: Number(result.dailyTasks.earned || 0),
+        upgrades: Number(result.dailyTasks.upgrades || 0),
+        claimed: {
+            tap: Boolean(result.dailyTasks.claimed_tap),
+            earn: Boolean(result.dailyTasks.claimed_earn),
+            upgrade: Boolean(result.dailyTasks.claimed_upgrade)
+        }
+    };
+}
 
+renderTasks();
         maxEnergy = 1000 + capacityLevel * 250;
 
         updateUI();

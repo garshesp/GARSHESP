@@ -170,9 +170,9 @@ document.getElementById("buy-bot").addEventListener("click", () => {
 
 // Energy recharge and Auto Bot
 setInterval(() => {
-    if (energy < maxEnergy && rechargeLevel > 0) {
-        energy = Math.min(maxEnergy, energy + rechargeLevel);
-    }
+if (energy < maxEnergy) {
+    energy = Math.min(maxEnergy, energy + 1 + rechargeLevel);
+}
 
     if (botOwned) {
         coins += 1;

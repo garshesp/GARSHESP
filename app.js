@@ -280,6 +280,21 @@ document.getElementById("buy-capacity").addEventListener("click", async () => {
         energy = Number(result.energy);
         botOwned = Boolean(result.botOwned);
 
+if (result.dailyTasks) {
+    dailyTasks = {
+        taps: Number(result.dailyTasks.taps || 0),
+        earned: Number(result.dailyTasks.earned || 0),
+        upgrades: Number(result.dailyTasks.upgrades || 0),
+        claimed: {
+            tap: Boolean(result.dailyTasks.claimed_tap),
+            earn: Boolean(result.dailyTasks.claimed_earn),
+            upgrade: Boolean(result.dailyTasks.claimed_upgrade)
+        }
+    };
+
+    renderTasks();
+}
+
         maxEnergy = 1000 + capacityLevel * 250;
 
         updateUI();
@@ -425,25 +440,20 @@ function createDailyTasks() {
     };
 }
 
-let dailyTasks;
 
-try {
-    dailyTasks = JSON.parse(
-        localStorage.getItem("garshespDailyTasks")
-    );
-} catch {
-    dailyTasks = null;
-}
-
-if (!dailyTasks || dailyTasks.date !== taskToday()) {
-    dailyTasks = createDailyTasks();
-}
+let dailyTasks = {
+    taps: 0,
+    earned: 0,
+    upgrades: 0,
+    claimed: {
+        tap: false,
+        earn: false,
+        upgrade: false
+    }
+};
 
 function saveDailyTasks() {
-    localStorage.setItem(
-        "garshespDailyTasks",
-        JSON.stringify(dailyTasks)
-    );
+    // Daily tasks are now stored on the server.
 }
 
 function renderTasks() {
@@ -473,20 +483,17 @@ function renderTasks() {
         {
             id: "tap",
             button: "claim-tap",
-            completed: dailyTasks.taps >= 100,
-            reward: 2000
+            completed: dailyTasks.taps >= 100
         },
         {
             id: "earn",
             button: "claim-earn",
-            completed: dailyTasks.earned >= 5000,
-            reward: 3000
+            completed: dailyTasks.earned >= 5000
         },
         {
             id: "upgrade",
             button: "claim-upgrade",
-            completed: dailyTasks.upgrades >= 1,
-            reward: 1000
+            completed: dailyTasks.upgrades >= 1
         }
     ];
 
